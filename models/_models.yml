@@ -50,11 +50,15 @@ models:
   - name: stg_epic__hsp_account_cpt_codes
     config:
       tags: epic
-      
+
+  - name: stg_epic__hsp_account_dx_list
+    config:
+      tags: epic
+
   - name: stg_epic__hsp_account_px_list
     config:
       tags: epic
-      
+
   - name: stg_epic__hsp_account
     config:
       tags: epic
