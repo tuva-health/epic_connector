@@ -209,9 +209,9 @@ models:
         from the hospital accounts.
       tests:
         - unique:
-            column_name: procedure_id
+            column_name: source_procedure_id
         - not_null:
-            column_name: procedure_id
+            column_name: source_procedure_id
 
   - name: appointment
     description: >
