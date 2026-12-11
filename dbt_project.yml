@@ -1,9 +1,15 @@
 name: 'epic_connector'
 version: '0.1.2'
 config-version: 2
+require-dbt-version: ">=1.10.5,<3.0.0"
 
 # This setting configures which "profile" dbt uses for this project.
 profile: 'default'
+
+# Required by Tuva Core 1.0 so its refs resolve to its own models before
+# same-named models in this project (for example condition, patient).
+flags:
+  require_ref_searches_node_package_before_root: true
 
 vars:
   input_database: tuva_demo
@@ -17,6 +23,8 @@ vars:
 
 
   ## sets tuva to the correct model build types
+  ## Feature vars must be native, unquoted YAML booleans.
+  claims_enabled: false
   clinical_enabled: true
 
 models:
@@ -30,6 +38,7 @@ models:
     final:
       +materialized: table
       +schema: epic_final
+      +tags: ['input_layer']
 
 # These configurations specify where dbt should look for different types of files.
 # The `model-paths` config, for example, states that models in this project can be
