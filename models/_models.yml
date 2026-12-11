@@ -212,3 +212,13 @@ models:
             column_name: procedure_id
         - not_null:
             column_name: procedure_id
+
+  - name: appointment
+    description: >
+      Typed empty placeholder required by Tuva Core 1.0 when clinical_enabled.
+      No Epic scheduling source is mapped, so Structural DQ table_populated fails.
+
+  - name: immunization
+    description: >
+      Typed empty placeholder required by Tuva Core 1.0 when clinical_enabled.
+      No Epic immunization source is mapped, so Structural DQ table_populated fails.
