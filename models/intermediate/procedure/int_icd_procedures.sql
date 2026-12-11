@@ -1,6 +1,11 @@
 select 
-    cast(concat(pxlist.hsp_account_id, '|', pxlist.line) as {{ dbt.type_string() }}) as procedure_id,
-    -- {{ sha_hash_512('pxlist.hsp_account_id||pxlist.line') }} as procedure_id,
+    cast({{ dbt.concat([
+        "'icd|'",
+        'cast(pxlist.hsp_account_id as ' ~ dbt.type_string() ~ ')',
+        "'|'",
+        'cast(pxlist.line as ' ~ dbt.type_string() ~ ')'
+    ]) }} as {{ dbt.type_string() }}) as procedure_id,
+    {# {{ sha_hash_512('pxlist.hsp_account_id||pxlist.line') }} as procedure_id #}
     cast(hsp.pat_id as {{ dbt.type_string() }}) as person_id,
     cast(hsp.pat_id as {{ dbt.type_string() }}) as patient_id,
     cast(hsp.pat_enc_csn_id as {{ dbt.type_string() }}) as encounter_id,
