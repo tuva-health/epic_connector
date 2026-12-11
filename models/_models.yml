@@ -161,15 +161,14 @@ models:
         from the encounter and problem list. The model also includes the patient_id, encounter_id, and diagnosis code.
 
   - name: encounter
-    config:
-      description: >
-        This model includes all encounters for patients in the epic database. The model is used to identify patients with specific encounters
-        for research and clinical purposes. The model includes the patient_id, encounter_id, and encounter date.
-      tests:
-        - unique:
-            column_name: encounter_id
-        - not_null:
-            column_name: encounter_id
+    description: >
+      This model includes all encounters for patients in the epic database. The model is used to identify patients with specific encounters
+      for research and clinical purposes. The model includes the patient_id, encounter_id, and encounter date.
+    data_tests:
+      - unique:
+          column_name: encounter_id
+      - not_null:
+          column_name: encounter_id
 
   - name: lab_result
     config:
@@ -189,29 +188,27 @@ models:
       description: ''
 
   - name: patient
-    config:
-      description: >
-        This model includes all patients in the epic database.
-      tests:
-        - unique:
-            column_name: patient_id
-        - not_null:
-            column_name: patient_id
+    description: >
+      This model includes all patients in the epic database.
+    data_tests:
+      - unique:
+          column_name: patient_id
+      - not_null:
+          column_name: patient_id
 
   - name: practitioner
     config:
       description: ''
 
   - name: procedure
-    config:
-      description: >
-        This model is a union of the procedure_hsp_account_cpt_codes and procedure_hsp_account_px_list models. It includes all billed procedure codes
-        from the hospital accounts.
-      tests:
-        - unique:
-            column_name: source_procedure_id
-        - not_null:
-            column_name: source_procedure_id
+    description: >
+      This model is a union of the procedure_hsp_account_cpt_codes and procedure_hsp_account_px_list models. It includes all billed procedure codes
+      from the hospital accounts.
+    data_tests:
+      - unique:
+          column_name: source_procedure_id
+      - not_null:
+          column_name: source_procedure_id
 
   - name: appointment
     description: >
