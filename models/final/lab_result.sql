@@ -32,8 +32,12 @@ select
     cast(order_result.reference_high as {{ dbt.type_string() }}) as source_reference_range_high,
     cast(null as {{ dbt.type_string() }}) as normalized_reference_range_low,
     cast(null as {{ dbt.type_string() }}) as normalized_reference_range_high,
-    -- Y/N/null from the source. Null stays null so an unknown flag is not treated as in-range.
-    cast(order_result.result_in_range_yn as {{ dbt.type_string() }}) as source_abnormal_code,
+    -- RESULT_IN_RANGE_YN is Y when the result is in range, so passing it through would read as an inverted abnormal flag.
+    -- Map to normal / abnormal and leave null when the source flag is null, so an unknown flag is not treated as in-range.
+    cast(case
+        when order_result.result_in_range_yn = 'Y' then 'normal'
+        when order_result.result_in_range_yn = 'N' then 'abnormal'
+    end as {{ dbt.type_string() }}) as source_abnormal_code,
     cast(null as {{ dbt.type_string() }}) as normalized_abnormal_code,
     cast(order_proc.specimen_type_c as {{ dbt.type_string() }}) as specimen,
     cast(order_proc.authrzing_prov_id as {{ dbt.type_string() }}) as ordering_practitioner_id,
