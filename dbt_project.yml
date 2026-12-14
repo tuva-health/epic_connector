@@ -26,6 +26,8 @@ vars:
   ## Feature vars must be native, unquoted YAML booleans.
   claims_enabled: false
   clinical_enabled: true
+  ## Core data quality models are off by default. Set to true to build them.
+  data_quality_enabled: false
 
 models:
   epic_connector:
