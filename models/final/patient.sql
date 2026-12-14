@@ -5,7 +5,11 @@ select
     cast(null as {{ dbt.type_string() }}) as middle_name,
     cast(p.last_name as {{ dbt.type_string() }}) as last_name,
     cast(null as {{ dbt.type_string() }}) as name_suffix,
-    cast(zse.name as {{ dbt.type_string() }}) as sex,
+    -- Core 1.0 accepts only male, female or unknown (lowercase). Any other Epic sex value, and a missing one, maps to unknown.
+    cast(case
+        when lower(trim(zse.name)) in ('male', 'female') then lower(trim(zse.name))
+        else 'unknown'
+    end as {{ dbt.type_string() }}) as sex,
     cast(zp.name as {{ dbt.type_string() }}) as race,
     cast(null as {{ dbt.type_string() }}) as ethnicity,
     cast(p.birth_date as date) as birth_date,
