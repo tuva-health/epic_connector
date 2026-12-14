@@ -5,5 +5,5 @@ select
     ref_bill_code, -- code used for billing
     ref_bill_code_set_c, -- the set of the bill code (icd version)
     icd9_code,
-    icd10_code,
+    icd10_code
 from {{ source('epic','clarity_edg') }} edg
