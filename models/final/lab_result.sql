@@ -47,7 +47,7 @@ select
 from {{ ref('stg_epic__order_results') }} as order_result
     inner join {{ ref('stg_epic__order_proc') }} as order_proc 
     on order_proc.order_proc_id = order_result.order_proc_id
-    inner join {{ ref('stg_epic__order_proc_2') }} as order_proc_2 
+    left outer join {{ ref('stg_epic__order_proc_2') }} as order_proc_2 
     on order_proc.order_proc_id = order_proc_2.order_proc_id
     left outer join {{ ref('stg_epic__clarity_eap') }} as eap 
     on order_proc.proc_id = eap.proc_id
