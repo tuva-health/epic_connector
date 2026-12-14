@@ -15,7 +15,8 @@ select
     cast(order_result.pat_id as {{ dbt.type_string() }}) as person_id,
     cast(order_result.pat_id as {{ dbt.type_string() }}) as patient_id,
     cast(order_result.pat_enc_csn_id as {{ dbt.type_string() }}) as encounter_id,
-    cast(null as {{ dbt.type_string() }}) as accession_number,
+    -- Core accepts an order number here. The order id groups the components of one order.
+    cast(order_result.order_proc_id as {{ dbt.type_string() }}) as accession_number,
     cast('epic.proc_code' as {{ dbt.type_string() }}) as source_order_type,
     cast(eap.proc_code as {{ dbt.type_string() }}) as source_order_code,
     cast(eap.proc_name as {{ dbt.type_string() }}) as source_order_description,
