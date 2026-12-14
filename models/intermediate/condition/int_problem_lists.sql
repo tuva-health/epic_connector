@@ -11,10 +11,11 @@ select
     cast('problem' as {{ dbt.type_string() }} ) as condition_type,
     cast(case
         when c.icd10_code is not null then 'icd-10-cm'
+        when c.icd9_code is not null then 'icd-9-cm'
         else 'unknown'
     end as {{ dbt.type_string() }} ) as code_system,
-    cast(c.icd10_code as {{ dbt.type_string() }} ) as source_code,
-    cast(null as {{ dbt.type_string() }} ) as source_description,
+    cast(coalesce(c.icd10_code, c.icd9_code) as {{ dbt.type_string() }} ) as source_code,
+    cast(c.dx_name as {{ dbt.type_string() }} ) as source_description,
     cast(null as {{ dbt.type_int() }} ) as condition_rank,
     cast(null as {{ dbt.type_string() }} ) as present_on_admit_code,
     cast(null as {{ dbt.type_timestamp() }} ) as ingest_datetime,
