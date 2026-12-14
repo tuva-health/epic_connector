@@ -25,5 +25,3 @@ select
 from {{ ref('stg_epic__hsp_account_px_list') }} as pxlist
     inner join {{ ref('stg_epic__hsp_account') }} as hsp
     on pxlist.hsp_account_id = hsp.hsp_account_id
-    left join {{ ref('stg_epic__clarity_eap') }} as eap
-    on pxlist.final_icd_px_id = eap.proc_id
