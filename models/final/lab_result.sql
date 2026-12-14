@@ -5,7 +5,13 @@
 -- however, be aware that in cases where the result is non-numeric, this field will show 9999999.
 
 select 
-    cast(concat(order_result.order_proc_id,'-',order_result.ord_date_real,'-',order_result.line) as {{ dbt.type_string() }}) as lab_result_id,
+    cast({{ dbt.concat([
+        'cast(order_result.order_proc_id as ' ~ dbt.type_string() ~ ')',
+        "'-'",
+        'cast(order_result.ord_date_real as ' ~ dbt.type_string() ~ ')',
+        "'-'",
+        'cast(order_result.line as ' ~ dbt.type_string() ~ ')'
+    ]) }} as {{ dbt.type_string() }}) as lab_result_id,
     cast(order_result.pat_id as {{ dbt.type_string() }}) as person_id,
     cast(order_result.pat_id as {{ dbt.type_string() }}) as patient_id,
     cast(order_result.pat_enc_csn_id as {{ dbt.type_string() }}) as encounter_id,

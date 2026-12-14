@@ -1,5 +1,9 @@
 select 
-    cast(concat(p.pat_enc_csn_id, '-', p.line) as {{ dbt.type_string() }}) as source_condition_id,
+    cast({{ dbt.concat([
+        'cast(p.pat_enc_csn_id as ' ~ dbt.type_string() ~ ')',
+        "'-'",
+        'cast(p.line as ' ~ dbt.type_string() ~ ')'
+    ]) }} as {{ dbt.type_string() }}) as source_condition_id,
     {# {{ sha_hash_512('p.pat_enc_csn_id||p.line') }} as condition_id #}
     cast(p.pat_id as {{ dbt.type_string() }}) as person_id,
     cast(p.pat_id as {{ dbt.type_string() }}) as patient_id,

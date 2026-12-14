@@ -12,7 +12,8 @@ select
     cast(p.death_date as date) as death_date,
     cast(case when p.death_date is not null then 1 else 0 end as {{ dbt.type_int() }}) as death_flag,
     cast(p.ssn as {{ dbt.type_string() }}) as social_security_number,
-    cast({{ dbt.concat(['p.add_line_1', "' '", "coalesce(p.add_line_2, '')"]) }} as {{ dbt.type_string() }}) as address,
+    -- Both lines are coalesced because concat returns null on some warehouses (BigQuery, Snowflake) when any input is null.
+    cast(nullif(trim({{ dbt.concat(["coalesce(p.add_line_1, '')", "' '", "coalesce(p.add_line_2, '')"]) }}), '') as {{ dbt.type_string() }}) as address,
     cast(p.city as {{ dbt.type_string() }}) as city,
     cast(zst.name as {{ dbt.type_string() }}) as state,
     cast(p.zip as {{ dbt.type_string() }}) as zip_code,
