@@ -5,7 +5,6 @@ select
         "'|'",
         'cast(pxlist.line as ' ~ dbt.type_string() ~ ')'
     ]) }} as {{ dbt.type_string() }}) as source_procedure_id,
-    {# {{ sha_hash_512('pxlist.hsp_account_id||pxlist.line') }} as procedure_id #}
     cast(hsp.pat_id as {{ dbt.type_string() }}) as person_id,
     cast(hsp.pat_id as {{ dbt.type_string() }}) as patient_id,
     cast(hsp.pat_enc_csn_id as {{ dbt.type_string() }}) as encounter_id,

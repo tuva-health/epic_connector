@@ -1,6 +1,5 @@
 select
     cast(pp.problem_list_id as {{ dbt.type_string() }} ) as source_condition_id,
-    {# {{ sha_hash_512('cast(pp.problem_list_id as string)') }} as condition_id #}
     cast(pp.pat_id as {{ dbt.type_string() }} ) as person_id,
     cast(pp.pat_id as {{ dbt.type_string() }} ) as patient_id,
     cast(null as {{ dbt.type_string() }} ) as encounter_id,
