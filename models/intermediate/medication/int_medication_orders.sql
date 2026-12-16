@@ -34,7 +34,8 @@ from {{ ref('stg_epic__order_med') }} as om
     inner join {{ ref('stg_epic__clarity_medication') }} as med
     on om_info.medication_id = med.medication_id
     left outer join {{ ref('stg_epic__zc_admin_route') }} as zc_admin_route
-    on zc_admin_route.route_c = med.route_c
+    -- Route as ordered (ORDER_MED.MED_ROUTE_C), not the medication record's default route.
+    on zc_admin_route.route_c = om.med_route_c
 -- Exclude pending orders as these are not done yet. A null flag is not pending, so keep those rows.
 where (om.is_pending_ord_yn is null or om.is_pending_ord_yn <> 'Y')
     -- Exclude Canceled. Check if there are other org-specific values you'd want to exclude.
