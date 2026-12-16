@@ -34,8 +34,11 @@ from {{ ref('stg_epic__order_med') }} as om
     inner join {{ ref('stg_epic__clarity_medication') }} as med
     on om_info.medication_id = med.medication_id
     left outer join {{ ref('stg_epic__zc_admin_route') }} as zc_admin_route
-    -- Route as ordered (ORDER_MED.MED_ROUTE_C), falling back to the medication record's default route when the order has none.
-    on zc_admin_route.route_c = coalesce(om.med_route_c, med.route_c)
+    -- Route as ordered (ORDER_MED.MED_ROUTE_C), falling back to the medication record's default route when the order route is null or blank.
+    on {{ the_tuva_project.trim('cast(zc_admin_route.route_c as ' ~ dbt.type_string() ~ ')') }} = coalesce(
+        nullif({{ the_tuva_project.trim('cast(om.med_route_c as ' ~ dbt.type_string() ~ ')') }}, ''),
+        nullif({{ the_tuva_project.trim('cast(med.route_c as ' ~ dbt.type_string() ~ ')') }}, '')
+    )
 -- Exclude pending orders as these are not done yet. A null flag is not pending, so keep those rows.
 where (om.is_pending_ord_yn is null or om.is_pending_ord_yn <> 'Y')
     -- Exclude Canceled. Check if there are other org-specific values you'd want to exclude.
