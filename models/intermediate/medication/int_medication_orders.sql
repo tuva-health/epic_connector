@@ -1,6 +1,9 @@
 -- This will provide all medication orders.
 -- To get administrations, you'll want to bring in the mar_admin_info table. 
 -- To get immunizations, you'll want to bring in the immune table.
+
+-- ORDER_MED.QUANTITY is free text (for example '1 vial'). Cast it only when the trimmed value is a plain decimal number, else null.
+{%- set quantity_text = the_tuva_project.trim('cast(om.quantity as ' ~ dbt.type_string() ~ ')') %}
 select 
     cast(om.order_med_id as {{ dbt.type_string() }}) as medication_id,
     cast(om.pat_id as {{ dbt.type_string() }}) as person_id,
@@ -16,7 +19,9 @@ select
     cast(null as {{ dbt.type_string() }}) as atc_code,
     cast(zc_admin_route.name as {{ dbt.type_string() }}) as route,
     cast(med.strength as {{ dbt.type_string() }}) as strength,
-    cast(om.quantity as {{ dbt.type_numeric() }}) as quantity,
+    cast(case
+        when {{ the_tuva_project.is_numeric_string(quantity_text) }} then {{ quantity_text }}
+    end as {{ dbt.type_numeric() }}) as quantity,
     cast(null as {{ dbt.type_string() }}) as quantity_unit,
     cast(null as {{ dbt.type_numeric() }}) as days_supply,
     cast(om.authrzing_prov_id as {{ dbt.type_string() }}) as practitioner_id,
