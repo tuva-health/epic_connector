@@ -10,6 +10,8 @@ profile: 'default'
 # same-named models in this project (for example condition, patient).
 flags:
   require_ref_searches_node_package_before_root: true
+  # Tuva Core 1.0 nests generic test inputs under `arguments:`. dbt 1.10.x needs this flag to read them.
+  require_generic_test_arguments_property: true
 
 vars:
   input_database: tuva_demo
