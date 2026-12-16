@@ -1,5 +1,6 @@
 select 
     medication_id,
     name,
-    strength
+    strength,
+    route_c
 from {{ source('epic','clarity_medication') }}
