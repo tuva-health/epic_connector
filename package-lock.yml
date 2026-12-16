@@ -1,0 +1,8 @@
+packages:
+  - git: https://github.com/tuva-health/tuva-core.git
+    name: the_tuva_project
+    revision: 131d12a5225282563917b76af92718b555c24d4d
+  - name: dbt_utils
+    package: dbt-labs/dbt_utils
+    version: 1.4.2
+sha1_hash: f136fee07c48341e0b9296e2ff16f647d7047b77

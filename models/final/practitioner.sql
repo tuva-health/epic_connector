@@ -1,8 +1,8 @@
 select 
     cast(ser.prov_id as {{ dbt.type_string() }}) as practitioner_id,
     cast(null as {{ dbt.type_string() }}) as npi,
-    cast(string_split(prov_name, ' ')[1] as {{ dbt.type_string() }}) as first_name,
-    cast(string_split(prov_name, ' ')[array_length(string_split(prov_name, ' '))] as {{ dbt.type_string() }}) as last_name,
+    cast({{ dbt.split_part('ser.prov_name', "' '", 1) }} as {{ dbt.type_string() }}) as first_name,
+    cast(reverse({{ dbt.split_part('reverse(ser.prov_name)', "' '", 1) }}) as {{ dbt.type_string() }}) as last_name,
     cast(null as {{ dbt.type_string() }}) as practice_affiliation,
     cast(zsp.name as {{ dbt.type_string() }}) as specialty,
     cast(null as {{ dbt.type_string() }}) as sub_specialty,

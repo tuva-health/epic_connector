@@ -1,60 +1,44 @@
 version: 2
 
+# Tuva Core owns the standard Input Layer column contracts. This file only
+# documents the connector models and adds primary key tests on the final models.
+# Staging models are ephemeral, so dbt cannot test them and none are declared here.
+
 models:
 
   ### staging:
   - name: stg_epic__clarity_eap
     config:
       tags: epic
-      tests:
-        - unique:
-            column_name: proc_id
-        - not_null:
-            column_name: proc_id
-      
+
   - name: stg_epic__clarity_edg
     config:
       tags: epic
-      tests:
-        - unique:
-            column_name: dx_id
-        - not_null:
-            column_name: dx_id
-      
+
   - name: stg_epic__clarity_loc
     config:
       tags: epic
-      tests:
-        - unique:
-            column_name: loc_id
-        - not_null:
-            column_name: loc_id
-      
+
   - name: stg_epic__clarity_medication
     config:
       tags: epic
-      tests:
-        - unique:
-            column_name: medication_id
-        - not_null:
-            column_name: medication_id
 
   - name: stg_epic__clarity_ser_spec
     config:
       tags: epic
-      
+
   - name: stg_epic__clarity_ser
     config:
       tags: epic
-      
+
   - name: stg_epic__hsp_account_cpt_codes
     config:
       tags: epic
-      
+
   - name: stg_epic__hsp_account_px_list
     config:
       tags: epic
-      
+
   - name: stg_epic__hsp_account
     config:
       tags: epic
@@ -62,19 +46,19 @@ models:
   - name: stg_epic__order_proc
     config:
       tags: epic
-      
+
   - name: stg_epic__order_proc_2
     config:
       tags: epic
-      
+
   - name: stg_epic__order_med
     config:
       tags: epic
-      
+
   - name: stg_epic__order_medinfo
     config:
       tags: epic
-      
+
   - name: stg_epic__order_results
     config:
       tags: epic
@@ -114,15 +98,19 @@ models:
   - name: stg_epic__zc_patient_race
     config:
       tags: epic
-      
+
+  - name: stg_epic__zc_result_flag
+    config:
+      tags: epic
+
   - name: stg_epic__zc_sex
     config:
       tags: epic
-      
+
   - name: stg_epic__zc_specialty
     config:
       tags: epic
-      
+
   - name: stg_epic__zc_state
     config:
       tags: epic
@@ -130,85 +118,122 @@ models:
   ### intermediate:
   - name: int_clinical_diagnoses
     description: >
-      Includes encounter clinical diagnoses. These are added to the patient encounter at the time of the encounter.
+      Encounter diagnoses from pat_enc_dx. These are added to the patient encounter at the time of the encounter.
       There may be items added to facilitate patient workflows like admission and discharge.
     config:
       tags: epic
-      
+
   - name: int_problem_lists
+    description: >
+      Patient problem list diagnoses. These are added to the patient problem list at the time of the encounter.
     config:
       tags: epic
-      description: >
-        Includes patient problem list diagnoses. These are added to the patient problem list at the time of the encounter.
-      
+
   - name: int_cpt_procedures
+    description: >
+      Billed CPT procedure codes for hospital accounts.
     config:
       tags: epic
-      description: >
-        Includes billed icd procedure codes for hospital accounts.
-      
+
   - name: int_icd_procedures
+    description: >
+      Billed ICD procedure codes for hospital accounts.
     config:
       tags: epic
-      description: >
-        Includes billed procedure codes for hospital accounts.
+
+  - name: int_medication_orders
+    description: >
+      Medication orders from order_med. Pending and canceled orders are excluded.
+    config:
+      tags: epic
 
   ### final:
   - name: condition
-    config:
-      description: >
-        This model is a union of the condition_encounter_dx and condition_problem_list models. It includes all clinical diagnoses
-        from the encounter and problem list. The model also includes the patient_id, encounter_id, and diagnosis code.
+    description: >
+      Union of int_clinical_diagnoses and int_problem_lists. It includes all clinical diagnoses
+      from the encounter and the problem list.
+    columns:
+      - name: source_condition_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: encounter
-    config:
-      description: >
-        This model includes all encounters for patients in the epic database. The model is used to identify patients with specific encounters
-        for research and clinical purposes. The model includes the patient_id, encounter_id, and encounter date.
-      tests:
-        - unique:
-            column_name: encounter_id
-        - not_null:
-            column_name: encounter_id
+    description: >
+      All encounters in the Epic database, with hospital account dates and disposition codes where a
+      hospital account is linked.
+    columns:
+      - name: encounter_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: lab_result
-    config:
-      description: >
-        This model includes all lab results for patients in the epic database. The model is used to identify patients with specific lab results
+    description: >
+      Lab results from order_results, one row per resulted component.
+    columns:
+      - name: lab_result_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: location
-    config:
-      description: ''
+    description: >
+      Locations from clarity_loc.
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: medication
-    config:
-      description: ''
-
-  - name: observation
-    config:
-      description: ''
+    description: >
+      Medication orders from int_medication_orders.
+    columns:
+      - name: medication_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: patient
-    config:
-      description: >
-        This model includes all patients in the epic database.
-      tests:
-        - unique:
-            column_name: patient_id
-        - not_null:
-            column_name: patient_id
+    description: >
+      All patients in the Epic database.
+    columns:
+      - name: patient_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: practitioner
-    config:
-      description: ''
+    description: >
+      Providers from clarity_ser, with their first listed specialty.
+    columns:
+      - name: practitioner_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: procedure
-    config:
-      description: >
-        This model is a union of the procedure_hsp_account_cpt_codes and procedure_hsp_account_px_list models. It includes all billed procedure codes
-        from the hospital accounts.
-      tests:
-        - unique:
-            column_name: procedure_id
-        - not_null:
-            column_name: procedure_id
+    description: >
+      Union of int_cpt_procedures and int_icd_procedures. It includes all billed procedure codes
+      from the hospital accounts.
+    columns:
+      - name: source_procedure_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: appointment
+    description: >
+      Typed empty placeholder required by Tuva Core 1.0 when clinical_enabled.
+      No Epic scheduling source is mapped, so Structural DQ table_populated fails.
+
+  - name: immunization
+    description: >
+      Typed empty placeholder required by Tuva Core 1.0 when clinical_enabled.
+      No Epic immunization source is mapped, so Structural DQ table_populated fails.
+
+  - name: observation
+    description: >
+      Typed empty placeholder required by Tuva Core 1.0 when clinical_enabled.
+      Flowsheet data is the usual Epic source and is not mapped, so Structural DQ table_populated fails.
