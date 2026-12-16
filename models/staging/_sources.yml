@@ -29,6 +29,7 @@ sources:
       - name: zc_admin_route
       - name: zc_county
       - name: zc_patient_race
+      - name: zc_result_flag
       - name: zc_sex
       - name: zc_specialty
       - name: zc_state

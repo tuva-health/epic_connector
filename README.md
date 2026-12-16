@@ -44,7 +44,7 @@ Other project settings:
 | encounter | PAT_ENC, PAT_ENC_HSP, HSP_ACCOUNT, CLARITY_SER, CLARITY_LOC | Partial. `encounter_type`, admit and discharge codes are raw Epic values. `facility_npi`, primary diagnosis, DRG and amounts are null. |
 | condition | PAT_ENC_DX, PROBLEM_LIST, CLARITY_EDG, PAT_ENC | Mapped from encounter diagnoses and the problem list. |
 | procedure | HSP_ACCOUNT_CPT_CODES, HSP_ACCOUNT_PX_LIST, HSP_ACCOUNT | Partial. Built from hospital account procedure lines only. ICD procedure `source_code` is an Epic id, not the procedure code. |
-| lab_result | ORDER_RESULTS, ORDER_PROC, ORDER_PROC_2, CLARITY_EAP | Partial. ORDER_RESULTS is not filtered to lab orders, and component descriptions are null. |
+| lab_result | ORDER_RESULTS, ORDER_PROC, ORDER_PROC_2, CLARITY_EAP, ZC_RESULT_FLAG | Partial. ORDER_RESULTS is not filtered to lab orders, and component descriptions are null. |
 | medication | ORDER_MED, ORDER_MEDINFO, CLARITY_MEDICATION, ZC_ADMIN_ROUTE | Partial. Medication orders only. Pending and canceled orders are excluded. NDC, RxNorm and ATC codes are null. |
 | location | CLARITY_LOC | Partial. `location_id` and `name` only. NPI, type, organization and address are null. |
 | practitioner | CLARITY_SER, CLARITY_SER_SPEC, ZC_SPECIALTY | Partial. NPI is null. Names are split from `PROV_NAME`. |
@@ -73,6 +73,7 @@ These columns carry raw Epic category values or names. They are not mapped to Tu
 | `patient.race` | The site's `ZC_PATIENT_RACE` name, from the patient's first race line. It matches Tuva's race terminology only if the site uses the standard names. |
 | `condition.status` (problem list) | Raw `PROBLEM_LIST.PROBLEM_STATUS_C` number. |
 | `lab_result.status`, `lab_result.specimen` | Raw Epic category numbers. |
+| `lab_result.source_abnormal_code` | The site's `ZC_RESULT_FLAG` name for `ORDER_RESULTS.RESULT_FLAG_C` (for example High, Low, Abnormal). Null when the result has no flag. `normalized_abnormal_code` is null. |
 
 `patient.sex` is the exception: it is mapped to lowercase `male` or `female`, and any other or missing value becomes `unknown`.
 

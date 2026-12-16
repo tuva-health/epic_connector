@@ -12,5 +12,5 @@ select
     reference_unit,
     reference_low,
     reference_high,
-    result_in_range_yn
+    result_flag_c
 from {{ source('epic','order_results') }}

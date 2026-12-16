@@ -99,6 +99,10 @@ models:
     config:
       tags: epic
 
+  - name: stg_epic__zc_result_flag
+    config:
+      tags: epic
+
   - name: stg_epic__zc_sex
     config:
       tags: epic
