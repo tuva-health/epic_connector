@@ -15,6 +15,10 @@ models:
     config:
       tags: epic
 
+  - name: stg_epic__clarity_immunzatn
+    config:
+      tags: epic
+
   - name: stg_epic__clarity_loc
     config:
       tags: epic
@@ -40,6 +44,10 @@ models:
       tags: epic
 
   - name: stg_epic__hsp_account
+    config:
+      tags: epic
+
+  - name: stg_epic__immune
     config:
       tags: epic
 
@@ -95,11 +103,23 @@ models:
     config:
       tags: epic
 
+  - name: stg_epic__zc_immnztn_status
+    config:
+      tags: epic
+
   - name: stg_epic__zc_patient_race
     config:
       tags: epic
 
   - name: stg_epic__zc_result_flag
+    config:
+      tags: epic
+
+  - name: stg_epic__zc_route
+    config:
+      tags: epic
+
+  - name: stg_epic__zc_site
     config:
       tags: epic
 
@@ -230,8 +250,14 @@ models:
 
   - name: immunization
     description: >
-      Typed empty placeholder required by Tuva Core 1.0 when clinical_enabled.
-      No Epic immunization source is mapped, so Structural DQ table_populated fails.
+      Immunization administrations from immune, with the immunization name from clarity_immunzatn,
+      status named through zc_immnztn_status and mapped to FHIR status codes, and route and body site
+      named through zc_route and zc_site. location_id is the primary location of the linked encounter.
+    columns:
+      - name: immunization_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: observation
     description: >

@@ -49,10 +49,10 @@ Other project settings:
 | location | CLARITY_LOC | Partial. `location_id` and `name` only. NPI, type, organization and address are null. |
 | practitioner | CLARITY_SER, CLARITY_SER_SPEC, ZC_SPECIALTY | Partial. NPI is null. Names are split from `PROV_NAME`. |
 | appointment | none | Typed-empty. |
-| immunization | none | Typed-empty. |
+| immunization | IMMUNE, CLARITY_IMMUNZATN, ZC_IMMNZTN_STATUS, ZC_ROUTE, ZC_SITE, PAT_ENC | Partial. `source_code` is the Epic immunization id, not CVX. `status_reason` and `practitioner_id` are null. |
 | observation | none | Typed-empty. |
 
-Core 1.0 requires appointment, immunization and observation when `clinical_enabled` is true, so the connector creates them with the 1.0 columns and types and zero rows.
+Core 1.0 requires appointment, immunization and observation when `clinical_enabled` is true. Appointment and observation are created with the 1.0 columns and types and zero rows.
 
 ## Caveats and known limitations
 
@@ -91,7 +91,14 @@ If you have Epic FHIR data, flatten it with Tuva's [FHIR_inferno](https://github
 
 ### Data gaps
 
-- **appointment, immunization, observation** are typed-empty, so Structural Data Quality `table_populated` fails on all three. Candidate Clarity sources are PAT_ENC_APPT (appointments), IMMUNE (immunizations) and IP_FLWSHT_MEAS (flowsheet measurements). None of them is a source in this project.
+- **appointment, observation** are typed-empty, so Structural Data Quality `table_populated` fails on both. Candidate Clarity sources are PAT_ENC_APPT (appointments) and IP_FLWSHT_MEAS (flowsheet measurements). Neither is a source in this project.
+- **Immunization** comes from `IMMUNE`, one row per `IMMUNE_ID`.
+  - `source_code` is `IMMUNE.IMMUNZATN_ID`, the Epic immunization id, and `source_code_type` is `epic_immunzatn_id`. No CVX column is documented for IMMUNE or CLARITY_IMMUNZATN in Epic's public EHI export, so CVX is not mapped. `source_description` is `CLARITY_IMMUNZATN.NAME`. Both code fields are null when the row has no immunization id.
+  - `status` is the `ZC_IMMNZTN_STATUS` name for `IMMUNE.IMMNZTN_STATUS_C`, mapped to FHIR codes: Given to `completed`; Deferred, Refused, Incomplete and Partially Administered to `not-done`; Deleted and Invalid to `entered-in-error`. Any other or missing name, including a site's custom status name, becomes null. Sites with custom `ZC_IMMNZTN_STATUS` names can extend the case expression in `models/final/immunization.sql`. Deleted and Invalid rows are kept as `entered-in-error` rather than dropped.
+  - `status_reason` is null. The lookup table for `IMMUNE.DEFER_REASON_C` is not verified, and its values (for example Patient Refused, Contraindication) are not the ActReason or SNOMED codes Core checks.
+  - `practitioner_id` is null. `IMMUNE.GIVEN_BY_USER_ID` is a user id (`CLARITY_EMP`), not a provider id (`CLARITY_SER`).
+  - `location_id` is `PAT_ENC.PRIMARY_LOC_ID` of the encounter linked by `IMMUNE.IMM_CSN`, which matches the `location` model's key. It is null when the immunization has no encounter, such as many historical immunizations, or the encounter has no primary location.
+  - `route` is `ZC_ROUTE.NAME` and `body_site` is `ZC_SITE.TITLE`. Some public Epic queries read `ZC_ROUTE.TITLE` instead of `NAME`; check the column name against your Clarity schema. `source_dose` is `IMMUNE.DOSE`, the free-text dose, without a unit.
 - **`encounter.facility_npi`** is null. `PAT_ENC.PRIMARY_LOC_ID` is an Epic location id, not an NPI, and CLARITY_LOC is used only for `facility_name`.
 - **Primary diagnosis and DRG** on encounter are null. HSP_ACCOUNT_DX_LIST is declared as a source but not used, and HSP_ACCOUNT_DRG_LIST is not a source.
 - **ICD procedure `source_code`** holds `HSP_ACCOUNT_PX_LIST.FINAL_ICD_PX_ID`, an Epic procedure id, not the ICD-10-PCS code. The code is in CL_ICD_PX, which is not a source here. All ICD procedures are labeled `icd-10-pcs`.
