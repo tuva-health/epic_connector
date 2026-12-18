@@ -3,8 +3,8 @@ select
     pat_id,
     pat_enc_csn_id,
     order_inst,
-    order_med_id,
     quantity,
+    med_route_c,
     authrzing_prov_id,
     is_pending_ord_yn,
     order_status_c

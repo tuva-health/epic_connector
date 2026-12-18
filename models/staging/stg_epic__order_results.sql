@@ -6,11 +6,11 @@ select
     pat_enc_csn_id,
     component_id,
     ord_value,
-    ord_num_value
+    ord_num_value,
     result_status_c,
     result_time,
     reference_unit,
     reference_low,
     reference_high,
-    result_in_range_yn
+    result_flag_c
 from {{ source('epic','order_results') }}
