@@ -8,8 +8,8 @@ select
     cast(null as {{ dbt.type_string() }}) as city,
     cast(null as {{ dbt.type_string() }}) as state,
     cast(null as {{ dbt.type_string() }}) as zip_code,
-    cast(null as float) as latitude,
-    cast(null as float) as longitude,
+    cast(null as {{ dbt.type_float() }}) as latitude,
+    cast(null as {{ dbt.type_float() }}) as longitude,
     cast('epic' as {{ dbt.type_string() }}) as data_source,
     cast(null as {{ dbt.type_string() }}) as file_name,
     cast(null as {{ dbt.type_timestamp() }}) as ingest_datetime

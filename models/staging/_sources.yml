@@ -7,6 +7,7 @@ sources:
     tables:
       - name: clarity_eap
       - name: clarity_edg
+      - name: clarity_immunzatn
       - name: clarity_loc
       - name: clarity_medication
       - name: clarity_ser
@@ -15,6 +16,7 @@ sources:
       - name: hsp_account_dx_list
       - name: hsp_account_px_list
       - name: hsp_account
+      - name: immune
       - name: order_med
       - name: order_medinfo
       - name: order_proc_2
@@ -28,7 +30,11 @@ sources:
       - name: problem_list
       - name: zc_admin_route
       - name: zc_county
+      - name: zc_immnztn_status
       - name: zc_patient_race
+      - name: zc_result_flag
+      - name: zc_route
+      - name: zc_site
       - name: zc_sex
       - name: zc_specialty
       - name: zc_state
