@@ -23,6 +23,10 @@ models:
     config:
       tags: epic
 
+  - name: stg_epic__clarity_prc
+    config:
+      tags: epic
+
   - name: stg_epic__clarity_ser_spec
     config:
       tags: epic
@@ -88,6 +92,14 @@ models:
       tags: epic
 
   - name: stg_epic__zc_admin_route
+    config:
+      tags: epic
+
+  - name: stg_epic__zc_appt_status
+    config:
+      tags: epic
+
+  - name: stg_epic__zc_cancel_reason
     config:
       tags: epic
 
@@ -225,8 +237,14 @@ models:
 
   - name: appointment
     description: >
-      Typed empty placeholder required by Tuva Core 1.0 when clinical_enabled.
-      No Epic scheduling source is mapped, so Structural DQ table_populated fails.
+      Appointments from pat_enc, one row per encounter with an appointment status, with visit type,
+      appointment status and cancellation reason names looked up from clarity_prc, zc_appt_status
+      and zc_cancel_reason.
+    columns:
+      - name: appointment_id
+        data_tests:
+          - unique
+          - not_null
 
   - name: immunization
     description: >

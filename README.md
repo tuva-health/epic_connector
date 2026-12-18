@@ -48,11 +48,11 @@ Other project settings:
 | medication | ORDER_MED, ORDER_MEDINFO, CLARITY_MEDICATION, ZC_ADMIN_ROUTE | Partial. Medication orders only. Pending and canceled orders are excluded. NDC, RxNorm and ATC codes are null. |
 | location | CLARITY_LOC | Partial. `location_id` and `name` only. NPI, type, organization and address are null. |
 | practitioner | CLARITY_SER, CLARITY_SER_SPEC, ZC_SPECIALTY | Partial. NPI is null. Names are split from `PROV_NAME`. |
-| appointment | none | Typed-empty. |
+| appointment | PAT_ENC, CLARITY_PRC, ZC_APPT_STATUS, ZC_CANCEL_REASON | Partial. One row per PAT_ENC encounter with an appointment status. `type`, `status` and `cancellation_reason` are Epic names. `reason` is null. |
 | immunization | none | Typed-empty. |
 | observation | none | Typed-empty. |
 
-Core 1.0 requires appointment, immunization and observation when `clinical_enabled` is true, so the connector creates them with the 1.0 columns and types and zero rows.
+Core 1.0 requires appointment, immunization and observation when `clinical_enabled` is true. Appointment is mapped from PAT_ENC. Immunization and observation are created with the 1.0 columns and types and zero rows.
 
 ## Caveats and known limitations
 
@@ -91,7 +91,12 @@ If you have Epic FHIR data, flatten it with Tuva's [FHIR_inferno](https://github
 
 ### Data gaps
 
-- **appointment, immunization, observation** are typed-empty, so Structural Data Quality `table_populated` fails on all three. Candidate Clarity sources are PAT_ENC_APPT (appointments), IMMUNE (immunizations) and IP_FLWSHT_MEAS (flowsheet measurements). None of them is a source in this project.
+- **immunization, observation** are typed-empty, so Structural Data Quality `table_populated` fails on both. Candidate Clarity sources are IMMUNE (immunizations) and IP_FLWSHT_MEAS (flowsheet measurements). Neither is a source in this project.
+- **Appointments** come from PAT_ENC rather than PAT_ENC_APPT. PAT_ENC_APPT has one row per provider on the appointment, so joint appointments would repeat. A PAT_ENC row is treated as an appointment when `APPT_STATUS_C` is not null. Organizations can narrow this further by `ENC_TYPE_C` if needed. `appointment_id` and `encounter_id` are both `PAT_ENC.PAT_ENC_CSN_ID`, so each appointment links to the encounter model.
+- **`appointment.end_datetime`** is `APPT_TIME` plus `APPT_LENGTH` minutes, and is null when either is null. `duration` is `APPT_LENGTH`, in minutes.
+- **`appointment.location_id`** is `PAT_ENC.PRIMARY_LOC_ID`, which matches `CLARITY_LOC.LOC_ID` in the location model. Sites that organize scheduling by department can use `DEPARTMENT_ID` instead.
+- **`appointment.type` and `appointment.status`** keep the Epic source text: the visit type name from `CLARITY_PRC.PRC_NAME` and the site's `ZC_APPT_STATUS` name. `cancellation_reason` is the `ZC_CANCEL_REASON` name, and is only filled when the status name contains "cancel", which matches both "Canceled" and "Cancelled".
+- **`appointment.reason`** is null. It would come from PAT_ENC_RSN_VISIT and its reason-for-visit master table, and that master table's name is not verified in public Epic documentation.
 - **`encounter.facility_npi`** is null. `PAT_ENC.PRIMARY_LOC_ID` is an Epic location id, not an NPI, and CLARITY_LOC is used only for `facility_name`.
 - **Primary diagnosis and DRG** on encounter are null. HSP_ACCOUNT_DX_LIST is declared as a source but not used, and HSP_ACCOUNT_DRG_LIST is not a source.
 - **ICD procedure `source_code`** holds `HSP_ACCOUNT_PX_LIST.FINAL_ICD_PX_ID`, an Epic procedure id, not the ICD-10-PCS code. The code is in CL_ICD_PX, which is not a source here. All ICD procedures are labeled `icd-10-pcs`.
